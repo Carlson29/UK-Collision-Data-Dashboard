@@ -31,11 +31,8 @@ df = pd.read_csv(file_path / "refined_collisions.csv")
 
 df.columns = df.columns.str.strip().str.lower()
 
-df["date"] = pd.to_datetime(
-    df["date"],
-    dayfirst=True,   
-    errors="coerce"
-)
+# The file stores dates as YYYY-MM-DD. Without an explicit format, day and month get swapped.
+df["date"] = pd.to_datetime(df["date"], format="%Y-%m-%d")
 df["longitude"] = pd.to_numeric(df["longitude"], errors="coerce")
 df["latitude"] = pd.to_numeric(df["latitude"], errors="coerce")
 
