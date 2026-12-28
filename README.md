@@ -12,7 +12,44 @@ An interactive Shiny for Python dashboard for exploring UK road-safety data. It 
 - Geographic collision and cluster maps
 - Severity, time-of-day, weekday, road type, weather, light, and surface-condition patterns
 - Urban/rural, speed-limit, weekend, and high-risk comparisons
+- An "Ask the data" tab that answers questions in plain English (runs locally)
 - Interactive filters for date, hour, severity, road type, weather, road condition, lighting, and area type
+
+## Ask the data
+
+Type a question such as "Which day has the most fatal collisions?" and get an answer worked out from the dataset. This tab runs on your own computer with a free Gemini key. It is not on the live dashboard, because [Google's terms](https://ai.google.dev/gemini-api/terms) do not allow the free version in apps offered to people in the EU, UK or Switzerland.
+
+1. The question goes to Gemini, Google's AI model, with a description of three counting functions.
+2. Gemini chooses a function and its filters. It never sees the data file and never runs code.
+3. `ask_data.py` checks the choice, counts with pandas and sends the numbers back.
+4. Gemini writes a short answer. The page also shows what was counted and the numbers, so you can check it.
+
+| Risk | What the project does |
+| --- | --- |
+| The model makes up a number | It is told to take every number from the functions, and the real counts are shown under the answer |
+| A misspelt filter gives a false 0 | Unknown columns and values are errors, which the model can correct |
+| The question cannot be answered from this data | The model is told what the data lacks, and 5 of the 25 test questions check this |
+| Someone uses up the allowance | Questions are limited to 300 characters, 5 steps and 50 a day for everyone together |
+
+### Turn it on
+
+Create a key in [Google AI Studio](https://aistudio.google.com/api-keys) and set it as `GEMINI_API_KEY` before starting the dashboard. The tab appears only when a key is set. Never put the key in the code.
+
+| Optional setting | Default |
+| --- | --- |
+| `ASK_DATA_MODEL` | `gemini-helium` |
+| `ASK_DATA_THINKING` | `medium` |
+| `ASK_DATA_DAILY_LIMIT` | `50` |
+
+### Tests
+
+```bash
+pip install pytest
+python -m pytest tests -q    # uses a stand-in for the model, needs no key
+python evals/run_eval.py     # asks the real model 25 questions, needs a key
+```
+
+The 25 questions include spelling mistakes and questions the data cannot answer. The expected answers were worked out separately with pandas. The real model has not been scored yet.
 
 ## Dataset
 
@@ -22,7 +59,7 @@ The repository includes the original data, the refined dashboard dataset, and th
 
 ## Technology
 
-Python, Shiny for Python, pandas, NumPy, Plotly, Matplotlib, Seaborn, ipyleaflet, shinywidgets, and Jupyter.
+Python, Shiny for Python, pandas, NumPy, Plotly, the Gemini API, pytest, Matplotlib, Seaborn, ipyleaflet, shinywidgets, and Jupyter.
 
 ## Run locally
 
@@ -44,7 +81,7 @@ Python, Shiny for Python, pandas, NumPy, Plotly, Matplotlib, Seaborn, ipyleaflet
 3. Install the dependencies:
 
    ```bash
-   pip install shiny pandas numpy matplotlib seaborn shinywidgets ipyleaflet ipywidgets plotly libsass
+   pip install -r requirements.txt
    ```
 
 4. Start the dashboard:
@@ -62,6 +99,11 @@ Python, Shiny for Python, pandas, NumPy, Plotly, Matplotlib, Seaborn, ipyleaflet
 | File | Purpose |
 | --- | --- |
 | `collision_dashboard.py` | Shiny application and interactive visualisations |
+| `ask_data.py` | The three counting functions |
+| `assistant.py` | Connects a question to the functions through Gemini |
+| `ask_tab.py` | The "Ask the data" tab |
+| `evals/` | 25 test questions and the script that scores them |
+| `tests/` | Automated tests |
 | `data_cleaning.ipynb` | Data preparation and quality checks |
 | `refined_collisions.csv` | Prepared dashboard dataset |
 | `collision.csv` | Source collision data used by the project |
