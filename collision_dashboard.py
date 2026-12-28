@@ -1,3 +1,5 @@
+import os
+
 import pandas as pd
 from pathlib import Path
 import seaborn as sns
@@ -20,6 +22,13 @@ from ipyleaflet import (
 from ipywidgets import HTML
 import plotly.express as px
 
+# The "Ask the data" tab only appears where a Gemini key is set. The public site has no key,
+# because Google does not allow its free version in apps offered to people in the EU or UK.
+ASK_DATA_ON = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
+if ASK_DATA_ON:
+    from ask_data import ALLOWED_COLUMNS
+    from ask_tab import ask_tab_server, ask_tab_ui
+
 
 
 # -----------------------------
@@ -35,6 +44,10 @@ df.columns = df.columns.str.strip().str.lower()
 df["date"] = pd.to_datetime(df["date"], format="%Y-%m-%d")
 df["longitude"] = pd.to_numeric(df["longitude"], errors="coerce")
 df["latitude"] = pd.to_numeric(df["latitude"], errors="coerce")
+
+# A separate copy for the "Ask the data" tab, so the charts cannot change it.
+if ASK_DATA_ON:
+    ask_df = df[ALLOWED_COLUMNS].copy()
 
 df = df.dropna(subset=["latitude", "longitude"])
 
@@ -353,6 +366,8 @@ app_ui = ui.page_navbar(
         ui.card_header("Casualties frequency by wet_dark and high_risk"), output_widget("wet_dark_plot")))
         )
     ),
+
+    *([ui.nav_panel("Ask the data", ask_tab_ui("ask"))] if ASK_DATA_ON else []),
 
     title="🚗 UK Road Safety Dashboard",
     theme=ui.Theme("flatly")
@@ -784,6 +799,9 @@ def weekend():
 #Rendering all plots 
 
 def server(input, output, session):
+
+    if ASK_DATA_ON:
+        ask_tab_server("ask", ask_df)
 
     @output
     @render_widget
