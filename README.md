@@ -44,7 +44,7 @@ Python, Shiny for Python, pandas, NumPy, Plotly, Matplotlib, Seaborn, ipyleaflet
 3. Install the dependencies:
 
    ```bash
-   pip install shiny pandas numpy matplotlib seaborn shinywidgets ipyleaflet ipywidgets plotly
+   pip install shiny pandas numpy matplotlib seaborn shinywidgets ipyleaflet ipywidgets plotly libsass
    ```
 
 4. Start the dashboard:
