@@ -49,7 +49,7 @@ python -m pytest tests -q    # uses a stand-in for the model, needs no key
 python evals/run_eval.py     # asks the real model 25 questions, needs a key
 ```
 
-The 25 questions include spelling mistakes and questions the data cannot answer. The expected answers were worked out separately with pandas. The real model has not been scored yet.
+The 25 questions include spelling mistakes and questions the data cannot answer. The expected answers were worked out separately with pandas. Gemini (`gemini-helium`, medium thinking) passed 25 of 25, asked between 28 and 31 December 2026. It is a small test set, so this does not mean every answer will be right.
 
 ## Dataset
 
